@@ -1,0 +1,22 @@
+{{- if and .Values.diagnosticAgent.enabled .Values.diagnosticAgent.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "llm-inference.fullname" . }}-diagnostic-agent
+  labels:
+    {{- include "llm-inference.labels" . | nindent 4 }}
+    app.kubernetes.io/component: diagnostic-agent
+spec:
+  ingressClassName: {{ .Values.diagnosticAgent.ingress.className }}
+  rules:
+    - host: {{ .Values.diagnosticAgent.ingress.host }}
+      http:
+        paths:
+          - path: {{ .Values.diagnosticAgent.ingress.path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "llm-inference.fullname" . }}-diagnostic-agent
+                port:
+                  name: http
+{{- end }}

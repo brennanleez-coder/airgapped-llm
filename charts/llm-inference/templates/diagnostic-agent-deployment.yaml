@@ -1,0 +1,52 @@
+{{- if .Values.diagnosticAgent.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "llm-inference.fullname" . }}-diagnostic-agent
+  labels:
+    {{- include "llm-inference.labels" . | nindent 4 }}
+    app.kubernetes.io/component: diagnostic-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: diagnostic-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: diagnostic-agent
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: diagnostic-agent
+    spec:
+      containers:
+        - name: diagnostic-agent
+          image: {{ include "llm-inference.diagnosticAgentImage" . | quote }}
+          imagePullPolicy: {{ .Values.diagnosticAgent.image.pullPolicy }}
+          env:
+            - name: PROMETHEUS_URL
+              value: {{ .Values.diagnosticAgent.prometheusUrl | quote }}
+            - name: LLM_BASE_URL
+              value: "http://{{ include "llm-inference.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}/v1"
+            - name: LLM_MODEL
+              value: {{ .Values.model.servedName | quote }}
+            - name: PORT
+              value: {{ .Values.diagnosticAgent.service.port | quote }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.diagnosticAgent.service.port }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.diagnosticAgent.resources | nindent 12 }}
+{{- end }}

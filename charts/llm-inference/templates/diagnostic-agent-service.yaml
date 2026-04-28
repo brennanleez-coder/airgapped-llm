@@ -1,0 +1,18 @@
+{{- if .Values.diagnosticAgent.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "llm-inference.fullname" . }}-diagnostic-agent
+  labels:
+    {{- include "llm-inference.labels" . | nindent 4 }}
+    app.kubernetes.io/component: diagnostic-agent
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ .Values.diagnosticAgent.service.port }}
+      targetPort: http
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: diagnostic-agent
+{{- end }}

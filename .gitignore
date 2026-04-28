@@ -1,0 +1,14 @@
+dist/
+
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+.terraform.lock.hcl
+
+images.tar
+images.tar.sha256
+.grafana-port-forward.pid
+.grafana-port-forward.log
+
+.DS_Store

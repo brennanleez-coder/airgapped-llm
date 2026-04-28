@@ -1,0 +1,70 @@
+replicaCount: 1
+
+image:
+  repository: k3d-llm-registry:5000/vllm-dev
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+
+model:
+  path: /models/model
+  servedName: local-model
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: true
+  className: traefik
+  host: llm.localhost
+  path: /
+
+resources:
+  requests:
+    cpu: "1"
+    memory: 4Gi
+  limits:
+    cpu: "2"
+    memory: 6Gi
+
+podMonitor:
+  enabled: true
+  interval: 15s
+  scrapeTimeout: 10s
+  labels:
+    release: prometheus
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 8
+  # HPA compares Pod avg HTTP req/s (from llm_requests_total) to this value; see README.
+  requestsPerSecondTarget: "3"
+
+diagnosticAgent:
+  enabled: false
+  image:
+    repository: k3d-llm-registry:5000/diagnostic-agent-dev
+    tag: ""
+    digest: ""
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+  ingress:
+    enabled: true
+    className: traefik
+    host: diagnose-dev.localhost
+    path: /
+  prometheusUrl: http://prometheus-kube-prometheus-prometheus.monitoring.svc:9090
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

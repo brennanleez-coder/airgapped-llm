@@ -1,0 +1,7 @@
+# torch is installed in Dockerfile from the PyTorch CPU index (avoids pulling CUDA stacks on linux/arm64).
+fastapi
+uvicorn
+prometheus-client
+transformers
+accelerate
+huggingface-hub

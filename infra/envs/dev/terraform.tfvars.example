@@ -1,0 +1,16 @@
+image_repository  = "k3d-llm-registry:5000/vllm-dev"
+image_digest      = "sha256:replace-with-private-registry-digest"
+model_served_name = "qwen2.5-0.5b-instruct"
+replica_count     = 1
+cpu_request       = "1"
+cpu_limit         = "2"
+memory_request    = "4Gi"
+memory_limit      = "6Gi"
+ingress_host      = "llm-dev.localhost"
+hpa_enabled       = true
+hpa_min_replicas  = 1
+hpa_max_replicas  = 8
+hpa_requests_per_second_target = "3"
+diagnostic_agent_image_repository = "k3d-llm-registry:5000/diagnostic-agent-dev"
+diagnostic_agent_image_digest     = "sha256:replace-with-private-registry-digest"
+diagnostic_agent_ingress_host     = "diagnose-dev.localhost"

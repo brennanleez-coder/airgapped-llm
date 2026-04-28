@@ -1,0 +1,16 @@
+image_repository  = "k3d-llm-registry:5000/vllm-prod"
+image_digest      = "sha256:replace-with-private-registry-digest"
+model_served_name = "tinyllama-1.1b-chat"
+replica_count     = 2
+cpu_request       = "2"
+cpu_limit         = "4"
+memory_request    = "6Gi"
+memory_limit      = "10Gi"
+ingress_host      = "llm-prod.localhost"
+hpa_enabled       = true
+hpa_min_replicas  = 2
+hpa_max_replicas  = 5
+hpa_requests_per_second_target = "10"
+diagnostic_agent_image_repository = "k3d-llm-registry:5000/diagnostic-agent-prod"
+diagnostic_agent_image_digest     = "sha256:replace-with-private-registry-digest"
+diagnostic_agent_ingress_host     = "diagnose-prod.localhost"
